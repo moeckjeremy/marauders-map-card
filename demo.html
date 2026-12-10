@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="background:#222;margin:0;padding:16px" class="pg">
+<div id="host" style="max-width:1600px;margin:auto"></div>
+<script type="module">
+import "./dist/marauders-map-card.js";
+window.MM_WALLS = location.search.includes("nowalls") ? "" : "./dist/" + (new URLSearchParams(location.search).get("walls") || "walls.png") + "?" + Date.now();
+window.MM_HOUSE = location.search.includes("nohouse") ? "" : "./dist/house.webp?" + Date.now();
+window.MM_PAPER = location.search.includes("nopaper2") ? "" : "./dist/parchment.jpg";
+const now = new Date().toISOString();
+const states = {};
+const set = (e, s) => states[e] = { entity_id: e, state: s, last_changed: new Date().toISOString(), attributes: {} };
+["light.kitchen","light.living_room_main_dimmer","light.jordan_bed_lights_2","light.sam_lamp","light.kitchen_sink_left","light.under_cabinet_lights","light.living_room_floor_lamp","light.hallway_tree_lights","light.driveway_lights"].forEach(e => set(e, "on"));
+["light.playroom","light.master_bedroom_dimmer","light.living_room_fireplace_dimmer"].forEach(e=>set(e,"off")); set("light.foyer_bulb_1","unavailable"); set("media_player.living_room","playing"); set("vacuum.rocky","cleaning"); set("sensor.rocky_current_room","Kitchen"); set("camera.kitchen_camera","idle"); set("binary_sensor.driveway_person","on"); set("camera.driveway_fluent","idle");
+set("sensor.ecobee_kitchen_temperature","70.4"); set("sensor.ecobee_living_room_temperature","71");
+set("climate.ecobee", location.search.includes("cold") ? "off" : "heat_cool"); states["climate.ecobee"].attributes = { hvac_action: location.search.includes("cold") ? "idle" : "heating", current_temperature: 68 };
+if (location.search.includes("docked")) set("vacuum.rocky","docked");
+set("input_boolean.car2_home", location.search.includes("away") ? "off" : "on");
+set("input_boolean.car_home", "on");
+set("cover.ratgdo_garage_door", location.search.includes("gopen") ? "open" : "closed");
+set("lock.front_door_lock","unlocked"); set("person.alex","home"); set("person.sam","not_home"); set("person.riley","home");
+set("input_text.kitchen_recent_faces", "{}");
+["binary_sensor.front_door","binary_sensor.back_door","binary_sensor.garage_door","binary_sensor.pantry_door_contact","binary_sensor.office_door_contact_sensor_contact","binary_sensor.playroom_door_contact"].forEach(e => set(e, "off"));
+["binary_sensor.laundry_door_contact_sensor_contact","binary_sensor.master_bedroom_door_contact","binary_sensor.master_bathroom_door_contact","binary_sensor.boy_s_room_door_contact"].forEach(e => set(e, "on"));
+["left_kitchen_window","right_lr_window","office_window","boys_window","sams_window"].forEach(e => set("binary_sensor." + e, "on"));
+["right_kitchen_window","alexs_window"].forEach(e => set("binary_sensor." + e, "off")); set("binary_sensor.left_lr_window", "unavailable");
+window.door = (e, s) => { set("binary_sensor." + e, s); push(); };
+set("sun.sun","above_horizon"); states["sun.sun"].attributes={elevation:28};
+set("weather.home","sunny"); states["weather.home"].attributes={temperature:39};
+set("zone.grocery_store","0"); states["zone.grocery_store"].attributes={friendly_name:"Grocery Shopping - Grocery"};
+for (const [p,t,b] of [["person.alex","device_tracker.alex_phone",55],["person.sam","device_tracker.sam_phone",85],["person.riley","device_tracker.riley_phone",90]]) { states[p].attributes={source:t}; set(t,"x"); states[t].attributes={battery_level:b}; }
+states["person.sam"].last_changed=new Date(Date.now()-3*3600e3).toISOString();
+const card = document.createElement("marauders-map-card");
+card.setConfig({});
+document.getElementById("host").appendChild(card);
+const push = () => { card.hass = { states: { ...states } }; };
+push();
+{ const q = location.search, r = card.shadowRoot, css = [];
+  if (q.includes("norough")) r.querySelectorAll('[filter="url(#rough)"]').forEach(n => n.removeAttribute("filter"));
+  if (q.includes("nosoft")) r.querySelectorAll('[filter="url(#soft)"]').forEach(n => n.removeAttribute("filter"));
+  if (q.includes("noblend")) css.push(".paper,.mottle,.sky{mix-blend-mode:normal !important}");
+  if (q.includes("nomottle")) css.push(".mottle{display:none !important}");
+  if (q.includes("nopaper")) css.push(".paper{display:none !important}");
+  if (q.includes("nomotes")) css.push(".motes{display:none !important}");
+  if (q.includes("noanim")) css.push(".flame,.idle,.note,.bot,.lid-g{animation:none !important}");
+  if (css.length) { const st = document.createElement("style"); st.textContent = css.join(""); r.appendChild(st); }
+}
+window.sky = (c, el = 28, temp = 39) => { states["weather.home"] = { ...states["weather.home"], state: c, attributes: { temperature: temp } }; states["sun.sun"] = { ...states["sun.sun"], attributes: { elevation: el } }; push(); };
+window.batt = (t, b) => { states[t] = { ...states[t], attributes: { battery_level: b } }; push(); };
+window.where = (p, s) => { set(p, s); states[p].attributes = { source: { "person.alex": "device_tracker.alex_phone", "person.sam": "device_tracker.sam_phone", "person.riley": "device_tracker.riley_phone" }[p] }; push(); };
+if (location.search.includes("busy")) { let k = 0; setInterval(() => { set("sensor.power_meter", String(k++)); push(); }, 150); }
+if (location.search.includes("perf")) {
+  const t0 = performance.now(), d = []; let last = t0;
+  const f = (now) => { d.push([now - t0, now - last]); last = now; if (now - t0 < 16000) requestAnimationFrame(f); else report(); };
+  requestAnimationFrame(f);
+  const stat = (a, b) => { const x = d.filter(([t]) => t >= a && t < b).map(([, g]) => g); const avg = x.reduce((p, q) => p + q, 0) / (x.length || 1);
+    const s2 = [...x].sort((p, q) => p - q); return `${(1000 / avg).toFixed(0)}fps p95=${s2[Math.floor(s2.length * .95)]?.toFixed(0)}ms max=${s2[s2.length - 1]?.toFixed(0)}ms`; };
+  const report = () => { document.title = `PERF intro[${stat(0, 6000)}] idle[${stat(8000, 16000)}]`; };
+}
+window.motion = (e, s = "on") => { set(e, s); push(); };
+window.face = (n) => { set("input_text.kitchen_recent_faces", JSON.stringify({ [n]: Date.now() / 1000 })); push(); };
+</script></body></html>
