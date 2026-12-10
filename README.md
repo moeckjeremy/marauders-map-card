@@ -1,5 +1,7 @@
 # Marauder's Map card for Home Assistant
 
+![Swiping the wax seal: the map unfolds and inks itself in](docs/swear.gif)
+
 A Home Assistant dashboard card that shows your house as an old, folded parchment map. Swipe the wax seal to "solemnly swear", and the map unfolds and inks itself in. After that it shows, live:
 
 - **Who's home and where.** Footprints wander through rooms with motion or occupancy, and family members who are out are listed "beyond the grounds".
@@ -10,6 +12,13 @@ A Home Assistant dashboard card that shows your house as an old, folded parchmen
 - **The robot vacuum** moving through the room it's cleaning.
 - **Temperature and weather** in the header ("9 candles lit · 39°, fair skies").
 - **Spells**: buttons that run your scripts and scenes.
+
+![The opened map: rooms, candles, footprints, brooms in the garage, spells and the key](docs/map.png)
+
+<table><tr>
+<td width="50%"><img src="docs/cover.png" alt="The folded cover with the oath and wax seal"><br><sub>The folded cover. Swipe the seal to open it.</sub></td>
+<td width="50%"><img src="docs/phone.png" alt="Phone layout: the map stacked above the spells"><br><sub>On a phone the map stacks above the spells, with pinch to zoom.</sub></td>
+</tr></table>
 
 The plan, furniture and wall shading are hand-inked in SVG. Three images rendered in Blender add paper texture and 3D depth.
 
